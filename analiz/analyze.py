@@ -21,6 +21,26 @@ PAPER = dict(mIoU=64.3, macroF1=76.0, OA=89.1)
 # Kesin uyelik egitim kumesinden hesaplanmalidir; varsayilan grup asagidadir.
 SMALL = [0, 4, 8, 11, 12, 13]   # Marine Debris, Ship, Foam, Waves&Wakes, Oil Platform, Jellyfish
 
+
+FIG_LANG = os.environ.get('FIG_LANG', 'en')
+TR = {'Epoch': 'Epok', 'Loss': 'Kayıp', 'train': 'eğitim', 'validation (EMA)': 'doğrulama (EMA)',
+      'Validation mIoU (%)': 'Doğrulama mIoU (%)', 'mIoU (%)': 'mIoU (%)', 'Macro-F1 (%)': 'Makro-F1 (%)',
+      ' paper': ' makale', 'IoU (%)  (* small-target class)': 'IoU (%)  (* küçük hedef sınıfı)',
+      'IoU difference vs. D0 (points)': "D0'a göre IoU farkı (puan)", 'Predicted': 'Tahmin', 'True': 'Gerçek',
+      '% of true class': 'gerçek sınıfın %', 'D6 test-only\n': 'D6 yalnız test\n', 'Test mIoU (%)': 'Test mIoU (%)',
+      'Inference time per patch, 8x TTA (ms)': 'Yama başına çıkarım süresi, 8x TTA (ms)',
+      'mIoU difference, scene-level bootstrap 95% CI (points)': 'mIoU farkı, sahne düzeyinde bootstrap %95 GA (puan)',
+      'RMSE (reflectance)': 'RMSE (yansıma)', 'SAM (degrees)': 'SAM (derece)'}
+def MN(m):
+    return {'bicubic': 'bikübik' if FIG_LANG == 'tr' else 'bicubic', 'hpf': 'HPF'}.get(m, m)
+def T(x):
+    return TR.get(x, x) if FIG_LANG == 'tr' else x
+if FIG_LANG == 'tr':
+    LABELS = ['Deniz çöpü', 'Yoğun Sargassum', 'Seyrek yüzen alg', 'Doğal organik madde', 'Gemi', 'Petrol sızıntısı',
+              'Deniz suyu', 'Sediment yüklü su', 'Köpük', 'Bulanık su', 'Sığ su', 'Dalga ve iz', 'Petrol platformu',
+              'Denizanası', 'Müsilaj']
+    METH = {'D0': 'D0 En yakın komşu', 'D1': 'D1 Bikübik', 'D2': 'D2 HPF', 'D5a': 'D5a HPF yalnız 20 m', 'D5b': 'D5b HPF yalnız 60 m'}
+
 plt.rcParams.update({'font.size': 9, 'font.family': 'DejaVu Sans', 'axes.edgecolor': INK2,
                      'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2,
                      'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
@@ -119,7 +139,7 @@ def main():
     best = max([k for k in G if k in ('D1', 'D2')], key=lambda k: summ[k]['mIoU'][0], default=None)
     pm = lambda v: '%.1f $\\pm$ %.1f' % v
     tex = ['\\begin{tabular}{lccc}', '\\toprule',
-           'Metric & Paper \\cite{kikaki2024mados} & Our reproduction (D0) & Improved (%s) \\\\' % (METH.get(best, '-')), '\\midrule']
+           'Metric & Paper \\cite{kikaki2024mados} & Reproduction (D0) & Improved (%s) \\\\' % (best or '-'), '\\midrule']
     for q, lab in (('mIoU', 'mIoU (\\%)'), ('macroF1', 'Macro-F1 (\\%)'), ('OA', 'Overall acc. (\\%)')):
         tex.append('%s & %.1f & %s & %s \\\\' % (lab, PAPER[q], pm(summ['D0'][q]) if 'D0' in summ else '-', pm(summ[best][q]) if best else '-'))
     tex.append('Small-target IoU (\\%%) & -- & %.1f & %s \\\\' % (summ['D0']['small'] if 'D0' in summ else float('nan'), '%.1f' % summ[best]['small'] if best else '-'))
@@ -157,8 +177,8 @@ def main():
             H = np.loadtxt(h, delimiter=',', ndmin=2)
             ax.plot(H[:, 0], H[:, 1], color=COL[k], lw=1.5, alpha=0.9)
             ax.plot(H[:, 0], H[:, 2], color=COL[k], lw=1.5, ls='--', alpha=0.9)
-        ax.set_title(METH[k], color=INK); ax.set_xlabel('Epoch')
-    axs[0][0].set_ylabel('Loss'); axs[0][0].plot([], [], 'k-', label='train'); axs[0][0].plot([], [], 'k--', label='validation (EMA)'); axs[0][0].legend()
+        ax.set_title(METH[k], color=INK); ax.set_xlabel(T('Epoch'))
+    axs[0][0].set_ylabel(T('Loss')); axs[0][0].plot([], [], 'k-', label=T('train')); axs[0][0].plot([], [], 'k--', label=T('validation (EMA)')); axs[0][0].legend()
     save(fig, a.out, 'fig_loss_curves')
 
     # Sekil 2: dogrulama mIoU - epok
@@ -169,23 +189,23 @@ def main():
         L = min(len(H) for H in Hs); M = np.stack([H[:L, 3] for H in Hs]) * 100
         ax.plot(Hs[0][:L, 0], M.mean(0), color=COL[k], lw=2, label=METH[k])
         ax.fill_between(Hs[0][:L, 0], M.min(0), M.max(0), color=COL[k], alpha=0.15, lw=0)
-    ax.set_xlabel('Epoch'); ax.set_ylabel('Validation mIoU (%)'); ax.legend()
+    ax.set_xlabel(T('Epoch')); ax.set_ylabel(T('Validation mIoU (%)')); ax.legend()
     save(fig, a.out, 'fig_val_miou_epochs')
 
     # Sekil 3: yontem karsilastirma (mIoU, macro-F1) + tohum noktalari
     fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.8))
-    for ax, q, lab in zip(axs, ('mIoU', 'macroF1'), ('mIoU (%)', 'Macro-F1 (%)')):
+    for ax, q, lab in zip(axs, ('mIoU', 'macroF1'), ('mIoU (%)', T('Macro-F1 (%)'))):
         for i, k in enumerate(keys):
             vals = [scores(r['cms'].sum(0))[q] for r in G[k]]
             ax.bar(i, np.mean(vals), 0.6, color=COL[k], yerr=np.std(vals), capsize=3, ecolor=INK2)
             ax.scatter(np.full(len(vals), i) + np.linspace(-0.12, 0.12, len(vals)), vals, s=14, color=INK, zorder=3)
-        ax.axhline(PAPER[q], color=INK2, ls=':', lw=1); ax.text(len(keys) - 0.5, PAPER[q], ' paper', va='center', color=INK2, fontsize=7)
+        ax.axhline(PAPER[q], color=INK2, ls=':', lw=1); ax.text(len(keys) - 0.5, PAPER[q], T(' paper'), va='center', color=INK2, fontsize=7)
         allv = [scores(r['cms'].sum(0))[q] for k in keys for r in G[k]]
         lo_ = min(allv + [PAPER[q]]) - 4; ax.set_ylim(lo_, max(allv + [PAPER[q]]) + 3)
         for i, k in enumerate(keys):
             m_ = np.mean([scores(r['cms'].sum(0))[q] for r in G[k]])
             ax.text(i, lo_ + 0.6, '%.1f' % m_, ha='center', va='bottom', color='white', fontsize=8, weight='bold')
-        ax.set_xticks(range(len(keys))); ax.set_xticklabels([METH[k] for k in keys]); ax.set_ylabel(lab); ax.grid(axis='x', visible=False)
+        ax.set_xticks(range(len(keys))); ax.set_xticklabels([METH[k].replace(' ', '\n', 1) for k in keys], fontsize=8); ax.set_ylabel(lab); ax.grid(axis='x', visible=False)
     save(fig, a.out, 'fig_method_comparison')
 
     # Sekil 4: sinif bazli IoU (gruplu yatay cubuk)
@@ -194,7 +214,7 @@ def main():
     for j, k in enumerate(keys):
         ax.barh(np.arange(NC) + (j - (len(keys) - 1) / 2) * h, np.nan_to_num(summ[k]['iou'][order]), h * 0.9, color=COL[k], label=METH[k])
     ax.set_yticks(range(NC)); ax.set_yticklabels([LABELS[i] + (' *' if i in SMALL else '') for i in order]); ax.invert_yaxis()
-    ax.set_xlabel('IoU (%)  (* small-target class)'); ax.legend(loc='lower right'); ax.grid(axis='y', visible=False)
+    ax.set_xlabel(T('IoU (%)  (* small-target class)')); ax.legend(loc='lower right'); ax.grid(axis='y', visible=False)
     save(fig, a.out, 'fig_per_class_iou')
 
     # Sekil 5: D0'a gore sinif bazli IoU farki
@@ -203,7 +223,7 @@ def main():
         for j, k in enumerate(others):
             ax.barh(np.arange(NC) + (j - (len(others) - 1) / 2) * h, np.nan_to_num(summ[k]['iou'][order] - summ['D0']['iou'][order]), h * 0.9, color=COL[k], label=METH[k] + ' - D0')
         ax.axvline(0, color=INK2, lw=1); ax.set_yticks(range(NC)); ax.set_yticklabels([LABELS[i] for i in order]); ax.invert_yaxis()
-        ax.set_xlabel('IoU difference vs. D0 (points)'); ax.legend(); ax.grid(axis='y', visible=False)
+        ax.set_xlabel(T('IoU difference vs. D0 (points)')); ax.legend(); ax.grid(axis='y', visible=False)
         save(fig, a.out, 'fig_per_class_delta')
 
     # Sekil 6: en iyi yontemin karisiklik matrisi (satir normalize)
@@ -214,16 +234,16 @@ def main():
         for j in range(NC):
             if cmn[i, j] >= 5: ax.text(j, i, '%.0f' % cmn[i, j], ha='center', va='center', fontsize=6, color='white' if cmn[i, j] > 55 else INK)
     ax.set_xticks(range(NC)); ax.set_yticks(range(NC)); ax.set_xticklabels(LABELS, rotation=90, fontsize=7); ax.set_yticklabels(LABELS, fontsize=7)
-    ax.set_xlabel('Predicted'); ax.set_ylabel('True'); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label='% of true class')
+    ax.set_xlabel(T('Predicted')); ax.set_ylabel(T('True')); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label=T('% of true class'))
     save(fig, a.out, 'fig_confusion_best')
 
     # Sekil 7: ablation (D0, D1, D2 egitimli; D6 sadece testte)
-    abl = [(METH[k], k, summ[k]['mIoU']) for k in keys] + [('D6 test-only\n' + m, 'D6_' + m, summ['D6_' + m]['mIoU']) for m in D6]
+    abl = [(METH[k].replace(' ', '\n', 1), k, summ[k]['mIoU']) for k in keys] + [(T('D6 test-only\n') + MN(m), 'D6_' + m, summ['D6_' + m]['mIoU']) for m in D6]
     fig, ax = plt.subplots(figsize=(5.6, 2.8))
     for i, (lab, k, (m_, s_)) in enumerate(abl):
         ax.bar(i, m_, 0.6, yerr=s_, capsize=3, color=COL[k], ecolor=INK2); ax.text(i, m_ + s_ + 0.3, '%.1f' % m_, ha='center', fontsize=8, color=INK)
-    ax.set_xticks(range(len(abl))); ax.set_xticklabels([x[0] for x in abl], fontsize=7); ax.set_ylabel('Test mIoU (%)'); ax.grid(axis='x', visible=False)
-    vals = [x[2][0] for x in abl]; ax.set_ylim(min(vals) - 5, max(vals) + 3)
+    ax.set_xticks(range(len(abl))); ax.set_xticklabels([x[0] for x in abl], fontsize=7); ax.set_ylabel(T('Test mIoU (%)')); ax.grid(axis='x', visible=False)
+    vals = [x[2][0] for x in abl]; tops = [x[2][0] + x[2][1] for x in abl]; ax.set_ylim(min(vals) - 5, max(tops) + 1.5)
     save(fig, a.out, 'fig_ablation')
 
     # Sekil 8: hiz - basari dengesi
@@ -236,7 +256,7 @@ def main():
     mkey = {'D0': 'nearest', 'D1': 'bicubic', 'D2': 'hpf'}
     for k in keys:
         ax.errorbar(summ[k]['ms'], summ[k]['mIoU'][0], yerr=summ[k]['mIoU'][1], fmt='o', ms=8, color=COL[k], ecolor=COL[k], capsize=3, label=METH[k])
-    ax.set_xlabel('Inference time per patch, 8x TTA (ms)'); ax.set_ylabel('Test mIoU (%)'); ax.legend()
+    ax.set_xlabel(T('Inference time per patch, 8x TTA (ms)')); ax.set_ylabel(T('Test mIoU (%)')); ax.legend()
     save(fig, a.out, 'fig_speed_accuracy')
 
     # Sekil 9: bootstrap guven araliklari (orman grafigi)
@@ -244,14 +264,14 @@ def main():
         fig, ax = plt.subplots(figsize=(4.8, 0.6 + 0.5 * len(tests)))
         for i, (k, ref, t) in enumerate(tests):
             ax.errorbar(t['dIoU'], i, xerr=[[t['dIoU'] - t['ci'][0]], [t['ci'][1] - t['dIoU']]], fmt='o', ms=7, color=COL.get(k, INK), capsize=3)
-        ax.axvline(0, color=INK2, lw=1, ls=':'); ax.set_yticks(range(len(tests))); ax.set_yticklabels([METH.get(t[0], t[0].replace('_', ' ')) + ' - D0' for t in tests])
-        ax.set_xlabel('mIoU difference, scene-level bootstrap 95% CI (points)'); ax.invert_yaxis(); ax.grid(axis='y', visible=False)
+        ax.axvline(0, color=INK2, lw=1, ls=':'); ax.set_yticks(range(len(tests))); ax.set_yticklabels([METH.get(t[0], 'D6 ' + MN(t[0][3:])) + ' - D0' for t in tests])
+        ax.set_xlabel(T('mIoU difference, scene-level bootstrap 95% CI (points)')); ax.invert_yaxis(); ax.grid(axis='y', visible=False)
         save(fig, a.out, 'fig_bootstrap_ci')
 
     # Sekil 10: Wald RMSE / SAM
     if wald:
         fig, axs = plt.subplots(1, 2, figsize=(5.6, 2.4))
-        for ax, j, lab in zip(axs, (0, 1), ('RMSE (reflectance)', 'SAM (degrees)')):
+        for ax, j, lab in zip(axs, (0, 1), (T('RMSE (reflectance)'), T('SAM (degrees)'))):
             ms_ = [m for m in ('nearest', 'bicubic', 'hpf') if m in wald]
             ax.bar(range(len(ms_)), [wald[m][j] for m in ms_], 0.6, color=[COL[{v: k for k, v in mkey.items()}[m]] for m in ms_])
             ax.set_xticks(range(len(ms_))); ax.set_xticklabels(['D0', 'D1', 'D2'][:len(ms_)]); ax.set_ylabel(lab); ax.grid(axis='x', visible=False)

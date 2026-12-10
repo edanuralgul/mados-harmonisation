@@ -1,0 +1,5 @@
+karsilastirma,dmIoU,CI_alt,CI_ust,dF1,CIF_alt,CIF_ust,p,p_holm,tohum_sd_D0,karar
+D1 vs D0,-3.96,-6.96,1.01,-3.94,-6.90,0.95,0.1646,0.4758,3.31,anlamli_degil
+D2 vs D0,2.42,-1.69,4.01,2.10,-1.44,4.67,0.3642,0.4758,3.31,anlamli_degil
+D6_bicubic vs D0,-1.31,-2.40,-0.55,-1.17,-2.39,-0.34,0.0006,0.0024,3.31,anlamli_degil
+D6_hpf vs D0,-2.19,-3.32,2.25,-2.12,-3.42,3.21,0.1586,0.4758,3.31,anlamli_degil

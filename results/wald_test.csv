@@ -1,0 +1,4 @@
+method,RMSE,SAM_deg,sure_s
+nearest,0.004873,1.3045,1.03
+bicubic,0.003629,1.3155,1.26
+hpf,0.003858,1.4108,2.12

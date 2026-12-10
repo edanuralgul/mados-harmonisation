@@ -11,6 +11,20 @@ taşınma yöntemi** değiştirilmiştir.
 | D1 | Bikübik | Kontrol: yalnızca "yumuşak büyütme" |
 | D2 | HPF keskinleştirme | 10 m bantlardan türetilen sentetik pankromatik bandın yüksek frekanslı ayrıntısı, regresyon kazancıyla düşük çözünürlüklü banda eklenir (önerilen yöntem) |
 | D6 | D0 modeli + D1/D2 girdisi | Yeniden eğitim yok; yöntem yalnızca testte değiştirilir |
+| D5a / D5b | HPF yalnız 20 m / yalnız 60 m | Bant grubu ablasyonu için hazır yapılandırma (`hpf20`, `hpf60`; makaledeki deneylerde çalıştırılmadı) |
+
+## Sonuçlar (MADOS test kümesi, 5 tohum, ortalama ± standart sapma)
+
+| Yöntem | mIoU (%) | Makro-F1 (%) | Genel doğruluk (%) |
+|---|---|---|---|
+| Makale (yayımlanan MariNeXt) | 64,3 | 76,0 | 89,1 |
+| D0 – En yakın komşu (bizim yeniden eğitimimiz) | 55,6 ± 3,3 | 67,6 ± 3,7 | 85,4 |
+| D1 – Bikübik | 53,9 ± 5,1 | 65,8 ± 5,3 | 87,4 |
+| **D2 – HPF (önerilen)** | **58,0 ± 3,1** | **69,9 ± 2,7** | 87,3 |
+
+D2, beş tohumun dördünde D0'dan iyidir; ancak +2,4 puanlık fark tohum değişkenliğinden küçüktür ve sahne düzeyinde
+bootstrap %95 güven aralığı ([−1,7; 4,0]) sıfırı içerir. Ayrıntılı tablolar `results/` klasöründedir
+(`tablo_yontemler.csv`, `tablo_bootstrap.csv`, `tablo_sinif_iou.csv`, `wald_test.csv`, `ozet.txt`).
 
 ## Resmî koda göre değişiklikler
 - `utils/upsampling.py` (yeni): D0/D1/D2 yöntemleri. D0, resmî koddaki `rasterio` en yakın komşu çıktısıyla birebir aynıdır.
@@ -19,6 +33,8 @@ taşınma yöntemi** değiştirilmiştir.
 - `marinext/eval_save.py` (yeni): Test değerlendirmesi (8× TTA) ve yama bazlı karışıklık matrisleri (sahne bazlı bootstrap için).
 - `utils/compute_norm_stats.py`, `utils/wald_eval.py` (yeni): Normalizasyon istatistikleri; Wald protokolüyle RMSE/SAM.
 - `app.py` (yeni): Gradio web prototipi.
+- `analiz/analyze.py`, `analiz/static_figs.py` (yeni): Tablolar, sahne bazlı bootstrap + Holm testi ve makaledeki tüm grafikler
+  (`FIG_LANG=tr` ile Türkçe etiketli sürüm).
 
 ## Kurulum
 ```bash
@@ -47,7 +63,14 @@ UPSAMPLE_METHOD=hpf python marinext/eval_save.py --path data/MADOS \
 # 4) Spektral kalite (Wald RMSE/SAM)
 python utils/wald_eval.py --path data/MADOS --out runs/results/wald_test.csv
 ```
-Deneylerin tamamı Kaggle'da (2× T4) `mados_deneyler.ipynb` ile çalıştırılmıştır.
+Deneylerin tamamı Kaggle'da (2× T4) `mados_deneyler.ipynb` ile çalıştırılmıştır
+(oturum A: D1/D2 tohum 0–2, B: D0 tohum 0–2 + D6 + Wald, C: D0/D1/D2 tohum 3–4 + D6).
+
+```bash
+# 5) Tablolar ve grafikler (Kaggle çıktıları runs/ altında birleştirildikten sonra)
+python analiz/analyze.py --runs runs --out analiz_cikti
+FIG_LANG=tr python analiz/analyze.py --runs runs --out analiz_cikti_tr
+```
 
 ## Web prototipi
 ```bash

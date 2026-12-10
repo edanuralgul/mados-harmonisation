@@ -1,0 +1,13 @@
+D6_hpf (n=5): mIoU 53.26+-3.13 | F1 65.44+-3.76 | OA 84.89 | kucuk hedef IoU 39.4 | 53.4 ms
+D6_bicubic (n=5): mIoU 54.16+-3.40 | F1 66.29+-4.14 | OA 85.00 | kucuk hedef IoU 41.0 | 53.3 ms
+D2 (n=5): mIoU 58.03+-3.07 | F1 69.91+-2.67 | OA 87.25 | kucuk hedef IoU 48.5 | 55.0 ms
+D1 (n=5): mIoU 53.90+-5.08 | F1 65.81+-5.29 | OA 87.42 | kucuk hedef IoU 39.6 | 54.4 ms
+D0 (n=5): mIoU 55.56+-3.31 | F1 67.61+-3.74 | OA 85.38 | kucuk hedef IoU 43.4 | 53.2 ms
+D1 vs D0: dmIoU -3.96 [-6.96, 1.01], p_holm=0.4758 -> anlamli degil
+D2 vs D0: dmIoU +2.42 [-1.69, 4.01], p_holm=0.4758 -> anlamli degil
+D6_bicubic vs D0: dmIoU -1.31 [-2.40, -0.55], p_holm=0.0024 -> anlamli degil
+D6_hpf vs D0: dmIoU -2.19 [-3.32, 2.25], p_holm=0.4758 -> anlamli degil
+Wald: {"nearest": [0.004873, 1.3045, 1.03], "bicubic": [0.003629, 1.3155, 1.26], "hpf": [0.003858, 1.4108, 2.12]}
+D0 egitim suresi: 2.0 +- 0.0 saat
+D1 egitim suresi: 2.1 +- 0.1 saat
+D2 egitim suresi: 2.1 +- 0.1 saat
