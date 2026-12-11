@@ -73,11 +73,29 @@ FIG_LANG=tr python analiz/analyze.py --runs runs --out analiz_cikti_tr
 ```
 
 ## Web prototipi
+
+**1. Model dosyalarını indirin.** Eğitilmiş üç model (D0, D1, D2; her biri ~17 MB) Google Drive'da:
+[MariNeXt_prototip_modelleri.zip](https://drive.google.com/file/d/1a1LJ_UQviQVuNSwyKxeID8QioAdaN3Pn/view?usp=sharing) (47 MB).
+Zip'i deponun ana klasöründe açın; dosyalar `models/` klasörüne gelir:
+
+```
+models/D0_nearest.pth   # en yakın komşu ile eğitilmiş model
+models/D1_bicubic.pth   # bikübik ile eğitilmiş model
+models/D2_hpf.pth       # HPF ayrıntı aktarımı ile eğitilmiş model
+```
+
+Üç model de tohum 3 eğitiminin en iyi doğrulama mIoU'lu EMA ağırlıklarıdır (demo videosundaki modeller).
+Her yöntemin normalizasyon istatistikleri depoda hazırdır: `utils/norm_stats_{nearest,bicubic,hpf}.json`.
+
+**2. Prototipi başlatın** (Kurulum bölümündeki ortam etkinken):
+
 ```bash
-# models/ klasörüne D0_nearest.pth, D1_bicubic.pth, D2_hpf.pth koyun
 python app.py --models models            # yerel: http://127.0.0.1:7860
 python app.py --models models --share    # Kaggle/Colab: herkese açık geçici link
 ```
+
+Kaggle'da hazır yol: `mados_deneyler.ipynb` içinde `OTURUM = "DEMO"` seçip çalıştırın.
+`--share` bağlantısı oluşmazsa uygulama yine `http://127.0.0.1:7860` adresinde çalışır.
 Arayüzde MADOS biçimindeki 11 bant dosyasını (`*_rhorc_<dalga boyu>_<n>.tif`) yükleyin, yöntemi seçin;
 D0 ile seçilen yöntemin bölütleme haritaları, sınıf alan yüzdeleri ve girdi uyarıları yan yana gösterilir.
 Model ACOLITE ile işlenmiş Rayleigh düzeltmeli yansımayla eğitildiğinden, farklı ürünlerde sonuçlar güvenilmez olabilir.
